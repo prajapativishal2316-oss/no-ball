@@ -1,0 +1,23 @@
+name: Deploy
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v5
+      - run: unzip -o app.zip -d app
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install && npm run build
+        working-directory: app
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: app/dist
+      - uses: actions/deploy-pages@v4
